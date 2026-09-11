@@ -1,0 +1,25 @@
+# Сборка и артефакты (Maven)
+target/
+*.jar
+*.war
+*.zip
+*.tar.gz
+
+# Настройки среды разработки (IDE)
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+# Локальные секреты и конфигурация (Никогда не коммитить!)
+.env
+.env.local
+*.local
+
+# Системный мусор
+.DS_Store
+Thumbs.db
+*.log
