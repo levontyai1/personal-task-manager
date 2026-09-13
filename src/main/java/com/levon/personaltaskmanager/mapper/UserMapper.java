@@ -1,7 +1,7 @@
 package com.levon.personaltaskmanager.mapper;
 
-import com.levon.personaltaskmanager.dto.UserCreateRequestDto;
-import com.levon.personaltaskmanager.dto.UserResponseDto;
+import com.levon.personaltaskmanager.dto.request.UserRequestDto;
+import com.levon.personaltaskmanager.dto.response.UserResponseDto;
 import com.levon.personaltaskmanager.entity.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -15,10 +15,10 @@ public interface UserMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "tasks", ignore = true)
-    User toEntity(UserCreateRequestDto dto);
+    User toEntity(UserRequestDto dto);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "tasks", ignore = true)
-    User updateEntityFromDto(UserCreateRequestDto dto, @MappingTarget User user);
+    User updateEntityFromDto(UserRequestDto dto, @MappingTarget User user);
 }

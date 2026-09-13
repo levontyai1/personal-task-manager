@@ -1,7 +1,7 @@
 package com.levon.personaltaskmanager.controller;
 
-import com.levon.personaltaskmanager.dto.UserCreateRequestDto;
-import com.levon.personaltaskmanager.dto.UserResponseDto;
+import com.levon.personaltaskmanager.dto.request.UserRequestDto;
+import com.levon.personaltaskmanager.dto.response.UserResponseDto;
 import com.levon.personaltaskmanager.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -29,12 +29,12 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponseDto createUser(@Valid @RequestBody UserCreateRequestDto dto) {
+    public UserResponseDto createUser(@Valid @RequestBody UserRequestDto dto) {
         return userService.createUser(dto);
     }
 
     @PutMapping("/{id}")
-    public UserResponseDto updateUser(@PathVariable Long id, @Valid @RequestBody UserCreateRequestDto dto) {
+    public UserResponseDto updateUser(@PathVariable Long id, @Valid @RequestBody UserRequestDto dto) {
         return userService.updateUser(id, dto);
     }
 

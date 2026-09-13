@@ -1,7 +1,7 @@
 package com.levon.personaltaskmanager.service;
 
-import com.levon.personaltaskmanager.dto.UserCreateRequestDto;
-import com.levon.personaltaskmanager.dto.UserResponseDto;
+import com.levon.personaltaskmanager.dto.request.UserRequestDto;
+import com.levon.personaltaskmanager.dto.response.UserResponseDto;
 import com.levon.personaltaskmanager.mapper.UserMapper;
 import com.levon.personaltaskmanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +33,7 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponseDto createUser(UserCreateRequestDto dto) {
+    public UserResponseDto createUser(UserRequestDto dto) {
         return userMapper.toDto(
                 userRepository.save(
                         userMapper.toEntity(dto)
@@ -41,7 +41,7 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponseDto updateUser(Long id, UserCreateRequestDto dto) {
+    public UserResponseDto updateUser(Long id, UserRequestDto dto) {
         return userRepository.findById(id)
                 .map(user -> userRepository.save(
                         userMapper.updateEntityFromDto(dto, user)
