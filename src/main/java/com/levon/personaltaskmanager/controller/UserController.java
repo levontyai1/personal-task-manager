@@ -1,6 +1,7 @@
 package com.levon.personaltaskmanager.controller;
 
 import com.levon.personaltaskmanager.dto.request.UserRequestDto;
+import com.levon.personaltaskmanager.dto.response.TaskResponseDto;
 import com.levon.personaltaskmanager.dto.response.UserResponseDto;
 import com.levon.personaltaskmanager.service.UserService;
 import jakarta.validation.Valid;
@@ -25,6 +26,11 @@ public class UserController {
     @GetMapping("/{id}")
     public UserResponseDto getUserById(@PathVariable Long id) {
         return userService.getUser(id);
+    }
+
+    @GetMapping("/{id}/tasks")
+    public List<TaskResponseDto> getTasks(@PathVariable Long id) {
+        return userService.getTasks(id);
     }
 
     @PostMapping

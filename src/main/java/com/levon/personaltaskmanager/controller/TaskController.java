@@ -3,6 +3,8 @@ package com.levon.personaltaskmanager.controller;
 import com.levon.personaltaskmanager.dto.request.TaskCreateRequestDto;
 import com.levon.personaltaskmanager.dto.request.TaskUpdateRequestDto;
 import com.levon.personaltaskmanager.dto.response.TaskResponseDto;
+import com.levon.personaltaskmanager.enums.TaskPriority;
+import com.levon.personaltaskmanager.enums.TaskStatus;
 import com.levon.personaltaskmanager.service.TaskService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,8 +21,11 @@ public class TaskController {
     private final TaskService taskService;
 
     @GetMapping
-    public List<TaskResponseDto> getTasks() {
-        return taskService.getTasks();
+    public List<TaskResponseDto> getTasks(
+            @RequestParam(required = false) TaskStatus status,
+            @RequestParam(required = false) TaskPriority priority
+    ) {
+        return taskService.getTasks(status, priority);
     }
 
     @GetMapping("/{id}")

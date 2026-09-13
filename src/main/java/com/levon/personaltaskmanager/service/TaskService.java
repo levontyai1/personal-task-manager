@@ -5,10 +5,14 @@ import com.levon.personaltaskmanager.dto.request.TaskUpdateRequestDto;
 import com.levon.personaltaskmanager.dto.response.TaskResponseDto;
 import com.levon.personaltaskmanager.entity.Task;
 import com.levon.personaltaskmanager.entity.User;
+import com.levon.personaltaskmanager.enums.TaskPriority;
+import com.levon.personaltaskmanager.enums.TaskStatus;
 import com.levon.personaltaskmanager.mapper.TaskMapper;
 import com.levon.personaltaskmanager.repository.TaskRepository;
 import com.levon.personaltaskmanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,9 +27,17 @@ public class TaskService {
     private final TaskMapper taskMapper;
 
     @Transactional
-    public List<TaskResponseDto> getTasks() {
-        return taskRepository.findAll()
-                .stream()
+    public List<TaskResponseDto> getTasks(TaskStatus status, TaskPriority priority) {
+        Specification<Task> spec = (root, query, cb) -> cb.conjunction();
+
+        if (status != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), status));
+        }
+        if (priority != null) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("priority"), priority));
+        }
+
+        return taskRepository.findAll(spec).stream()
                 .map(taskMapper::toDto)
                 .toList();
     }
@@ -38,7 +50,7 @@ public class TaskService {
     }
 
     @Transactional
-    public TaskResponseDto createTask(TaskCreateRequestDto dto) {
+    public TaskResponseDto createTask(@NonNull TaskCreateRequestDto dto) {
         User user = userRepository.findById(dto.userId())
                 .orElseThrow(() -> new RuntimeException("User not found with id: " + dto.userId()));
 
