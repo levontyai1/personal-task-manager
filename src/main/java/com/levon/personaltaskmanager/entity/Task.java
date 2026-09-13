@@ -1,7 +1,7 @@
 package com.levon.personaltaskmanager.entity;
 
-import com.levon.personaltaskmanager.enums.TaskPriority;
-import com.levon.personaltaskmanager.enums.TaskStatus;
+import com.levon.personaltaskmanager.constant.TaskPriority;
+import com.levon.personaltaskmanager.constant.TaskStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

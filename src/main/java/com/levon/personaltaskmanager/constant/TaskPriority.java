@@ -1,4 +1,4 @@
-package com.levon.personaltaskmanager.enums;
+package com.levon.personaltaskmanager.constant;
 
 public enum TaskPriority {
     LOW,

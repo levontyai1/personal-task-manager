@@ -3,15 +3,17 @@ package com.levon.personaltaskmanager.controller;
 import com.levon.personaltaskmanager.dto.request.TaskCreateRequestDto;
 import com.levon.personaltaskmanager.dto.request.TaskUpdateRequestDto;
 import com.levon.personaltaskmanager.dto.response.TaskResponseDto;
-import com.levon.personaltaskmanager.enums.TaskPriority;
-import com.levon.personaltaskmanager.enums.TaskStatus;
+import com.levon.personaltaskmanager.constant.TaskPriority;
+import com.levon.personaltaskmanager.constant.TaskStatus;
 import com.levon.personaltaskmanager.service.TaskService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -21,11 +23,12 @@ public class TaskController {
     private final TaskService taskService;
 
     @GetMapping
-    public List<TaskResponseDto> getTasks(
+    public Page<TaskResponseDto> getTasks(
             @RequestParam(required = false) TaskStatus status,
-            @RequestParam(required = false) TaskPriority priority
+            @RequestParam(required = false) TaskPriority priority,
+            @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
-        return taskService.getTasks(status, priority);
+        return taskService.getTasks(status, priority, pageable);
     }
 
     @GetMapping("/{id}")

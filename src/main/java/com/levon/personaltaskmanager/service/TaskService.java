@@ -5,18 +5,20 @@ import com.levon.personaltaskmanager.dto.request.TaskUpdateRequestDto;
 import com.levon.personaltaskmanager.dto.response.TaskResponseDto;
 import com.levon.personaltaskmanager.entity.Task;
 import com.levon.personaltaskmanager.entity.User;
-import com.levon.personaltaskmanager.enums.TaskPriority;
-import com.levon.personaltaskmanager.enums.TaskStatus;
+import com.levon.personaltaskmanager.constant.TaskPriority;
+import com.levon.personaltaskmanager.constant.TaskStatus;
+import com.levon.personaltaskmanager.exception.TaskNotFoundException;
+import com.levon.personaltaskmanager.exception.UserNotFoundException;
 import com.levon.personaltaskmanager.mapper.TaskMapper;
 import com.levon.personaltaskmanager.repository.TaskRepository;
 import com.levon.personaltaskmanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +29,7 @@ public class TaskService {
     private final TaskMapper taskMapper;
 
     @Transactional
-    public List<TaskResponseDto> getTasks(TaskStatus status, TaskPriority priority) {
+    public Page<TaskResponseDto> getTasks(TaskStatus status, TaskPriority priority, Pageable pageable) {
         Specification<Task> spec = (root, query, cb) -> cb.conjunction();
 
         if (status != null) {
@@ -37,22 +39,21 @@ public class TaskService {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("priority"), priority));
         }
 
-        return taskRepository.findAll(spec).stream()
-                .map(taskMapper::toDto)
-                .toList();
+        return taskRepository.findAll(spec, pageable)
+                .map(taskMapper::toDto);
     }
 
     @Transactional
     public TaskResponseDto getTask(long id) {
         return taskRepository.findById(id)
                 .map(taskMapper::toDto)
-                .orElseThrow(() -> new RuntimeException("Task not found"));
+                .orElseThrow(() -> new TaskNotFoundException("Task not found with id: " + id));
     }
 
     @Transactional
     public TaskResponseDto createTask(@NonNull TaskCreateRequestDto dto) {
         User user = userRepository.findById(dto.userId())
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + dto.userId()));
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + dto.userId()));
 
         Task taskEntity = taskMapper.toEntity(dto);
 
@@ -70,7 +71,7 @@ public class TaskService {
                         taskMapper.updateEntityFromDto(dto, task)
                 ))
                 .map(taskMapper::toDto)
-                .orElseThrow(() -> new RuntimeException("Task not found"));
+                .orElseThrow(() -> new TaskNotFoundException("Task not found with id: " + id));
     }
 
     @Transactional
