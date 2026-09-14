@@ -29,8 +29,5 @@ public class User {
     @Column(updatable = false)
     private OffsetDateTime createdAt;
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<Task> tasks = new LinkedHashSet<>();
-
 
 }

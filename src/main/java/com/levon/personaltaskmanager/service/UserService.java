@@ -7,8 +7,10 @@ import com.levon.personaltaskmanager.exception.ResourceAlreadyExistsException;
 import com.levon.personaltaskmanager.exception.UserNotFoundException;
 import com.levon.personaltaskmanager.mapper.TaskMapper;
 import com.levon.personaltaskmanager.mapper.UserMapper;
+import com.levon.personaltaskmanager.repository.TaskRepository;
 import com.levon.personaltaskmanager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +21,7 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final TaskRepository taskRepository;
     private final UserMapper userMapper;
     private final TaskMapper taskMapper;
 
@@ -39,35 +42,19 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public List<TaskResponseDto> getTasks(Long id) {
-        return userRepository.findById(id)
-                .map(user -> user.getTasks()
-                        .stream()
-                        .map(taskMapper::toDto)
-                        .toList())
-                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
-    }
+        if (!userRepository.existsById(id)) {
+            throw new UserNotFoundException("User not found with id: " + id);
+        }
 
-    private void ensureUniqueCredentials(UserRequestDto dto) {
-        if (userRepository.existsByUsername(dto.username())) {
-            throw new ResourceAlreadyExistsException("Username '" + dto.username() + "' is already taken");
-        }
-        if (userRepository.existsByEmail(dto.email())) {
-            throw new ResourceAlreadyExistsException("Email '" + dto.email() + "' is already registered");
-        }
-    }
-
-    private void ensureUniqueCredentials(UserRequestDto dto, Long excludeUserId) {
-        if (userRepository.existsByUsernameAndIdNot(dto.username(), excludeUserId)) {
-            throw new ResourceAlreadyExistsException("Username '" + dto.username() + "' is already taken");
-        }
-        if (userRepository.existsByEmailAndIdNot(dto.email(), excludeUserId)) {
-            throw new ResourceAlreadyExistsException("Email '" + dto.email() + "' is already registered");
-        }
+        return taskRepository.findByUserId(id)
+                .stream()
+                .map(taskMapper::toDto)
+                .toList();
     }
 
     @Transactional
     public UserResponseDto createUser(UserRequestDto dto) {
-        ensureUniqueCredentials(dto);
+        ensureUniqueCredentials(dto, null);
 
         return userMapper.toDto(
                 userRepository.save(
@@ -90,5 +77,14 @@ public class UserService {
     @Transactional
     public void deleteUser(Long id) {
         userRepository.deleteById(id);
+    }
+
+    private void ensureUniqueCredentials(@NonNull UserRequestDto dto, Long excludeUserId) {
+        if (userRepository.existsByUsernameAndIdNot(dto.username(), excludeUserId)) {
+            throw new ResourceAlreadyExistsException("Username '" + dto.username() + "' is already taken");
+        }
+        if (userRepository.existsByEmailAndIdNot(dto.email(), excludeUserId)) {
+            throw new ResourceAlreadyExistsException("Email '" + dto.email() + "' is already registered");
+        }
     }
 }

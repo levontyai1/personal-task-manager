@@ -14,11 +14,9 @@ public interface UserMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "tasks", ignore = true)
     User toEntity(UserRequestDto dto);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "tasks", ignore = true)
     User updateEntityFromDto(UserRequestDto dto, @MappingTarget User user);
 }
