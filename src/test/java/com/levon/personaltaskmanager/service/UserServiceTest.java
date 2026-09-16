@@ -46,6 +46,18 @@ class UserServiceTest {
     private UserService userService;
 
     @Test
+    void getUsers_WhenNoUsersExist_ShouldReturnEmptyList() {
+        when(userRepository.findAll()).thenReturn(List.of());
+
+        List<UserResponseDto> result = userService.getUsers();
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+
+        verifyNoInteractions(userMapper);
+    }
+
+    @Test
     public void getUser_WhenUserExists_ShouldReturnUserDto() {
         long userId = 1L;
         var user = new User();
@@ -225,4 +237,12 @@ class UserServiceTest {
         verifyNoInteractions(userMapper);
     }
 
+    @Test
+    void deleteUser_ShouldCallRepositoryDelete() {
+        long userId = 1L;
+
+        userService.deleteUser(userId);
+
+        verify(userRepository, times(1)).deleteById(userId);
+    }
 }

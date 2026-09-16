@@ -18,8 +18,13 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 
-import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -42,12 +47,61 @@ class TaskServiceTest {
     private TaskService taskService;
 
     @Test
+    void getTasks_ShouldReturnPageOfTaskDtos() {
+        TaskStatus status = TaskStatus.DONE;
+        TaskPriority priority = TaskPriority.HIGH;
+        Pageable pageable = PageRequest.of(0, 10);
+
+        var list = List.of(new Task(), new Task());
+
+        Page<Task> taskPage = new PageImpl<>(list, pageable, 1);
+
+        var tasks = List.of(
+                new TaskResponseDto(1L, "title", "description",
+                        TaskStatus.TODO, TaskPriority.MEDIUM, null, null, null),
+                new TaskResponseDto(2L, "title", "description",
+                        TaskStatus.TODO, TaskPriority.MEDIUM, null, null, null)
+        );
+
+        when(taskRepository.findAll(any(Specification.class), eq(pageable))).thenReturn(taskPage);
+        when(taskMapper.toDto(list.get(0))).thenReturn(tasks.get(0));
+        when(taskMapper.toDto(list.get(1))).thenReturn(tasks.get(1));
+
+        Page<TaskResponseDto> result = taskService.getTasks(status, priority, pageable);
+
+        assertNotNull(result);
+        assertEquals(2, result.getTotalElements());
+        assertEquals(1, result.getTotalPages());
+        assertEquals(2, result.getContent().size());
+
+        assertEquals(tasks, result.getContent());
+
+        verify(taskMapper, times(2)).toDto(any(Task.class));
+    }
+
+    @Test
+    void getTasks_WhenNoTasksExist_ShouldReturnEmptyPage() {
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Task> emptyTaskPage = new PageImpl<>(List.of(), pageable, 0);
+
+        when(taskRepository.findAll(any(Specification.class), eq(pageable))).thenReturn(emptyTaskPage);
+
+        Page<TaskResponseDto> result = taskService.getTasks(null, null, pageable);
+
+        assertNotNull(result);
+        assertEquals(0, result.getTotalElements());
+        assertEquals(0, result.getContent().size());
+
+        verifyNoInteractions(taskMapper);
+    }
+
+    @Test
     public void getTask_WhenTaskExists_ShouldReturnTaskDto() {
         long taskId = 1L;
         long userId = 10L;
         var task = new Task();
         var dto = new TaskResponseDto(taskId, "title", "description",
-                TaskStatus.TODO, TaskPriority.MEDIUM, OffsetDateTime.now(), OffsetDateTime.now(), userId);
+                TaskStatus.TODO, TaskPriority.MEDIUM, null, null, userId);
 
         when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
         when(taskMapper.toDto(task)).thenReturn(dto);
@@ -81,7 +135,7 @@ class TaskServiceTest {
         long realUserId = 10L;
         var requestDto = new TaskCreateRequestDto("title", "description", TaskPriority.MEDIUM, realUserId);
         var responseDto = new TaskResponseDto(taskId, "title", "description",
-                TaskStatus.TODO, TaskPriority.MEDIUM, OffsetDateTime.now(), OffsetDateTime.now(), realUserId);
+                TaskStatus.TODO, TaskPriority.MEDIUM, null, null, realUserId);
         var realUser = new User();
         realUser.setId(realUserId);
         var task = new Task();
@@ -142,7 +196,7 @@ class TaskServiceTest {
         var requestDto =
                 new TaskUpdateRequestDto("title", "description", TaskStatus.TODO, TaskPriority.MEDIUM);
         var promise = new TaskResponseDto(taskId, "title2", "description2",
-                TaskStatus.TODO, TaskPriority.MEDIUM, OffsetDateTime.now(), OffsetDateTime.now(), userId);
+                TaskStatus.TODO, TaskPriority.MEDIUM, null, null, userId);
 
         when(taskRepository.findById(taskId)).thenReturn(Optional.of(task1));
         when(taskMapper.updateEntityFromDto(requestDto, task1)).thenReturn(task2);
@@ -175,5 +229,14 @@ class TaskServiceTest {
 
         verify(taskRepository, never()).save(any());
         verifyNoInteractions(taskMapper);
+    }
+
+    @Test
+    void deleteTask_ShouldCallRepositoryDelete() {
+        long taskId = 1L;
+
+        taskService.deleteTask(taskId);
+
+        verify(taskRepository, times(1)).deleteById(taskId);
     }
 }
