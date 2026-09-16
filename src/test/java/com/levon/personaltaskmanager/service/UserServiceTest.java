@@ -47,9 +47,9 @@ class UserServiceTest {
 
     @Test
     public void getUser_WhenUserExists_ShouldReturnUserDto() {
-        Long userId = 1L;
-        User user = new User();
-        UserResponseDto dto = new UserResponseDto(userId, "Ivan", "ivan@mail.com", null);
+        long userId = 1L;
+        var user = new User();
+        var dto = new UserResponseDto(userId, "Ivan", "ivan@mail.com", null);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         when(userMapper.toDto(user)).thenReturn(dto);
@@ -64,7 +64,7 @@ class UserServiceTest {
 
     @Test
     public void getUser_WhenUserDoesNotExist_ShouldThrowUserNotFoundException() {
-        Long userId = 1L;
+        long userId = 1L;
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
@@ -79,17 +79,17 @@ class UserServiceTest {
 
     @Test
     public void getTasks_WhenUserExists_ShouldReturnTaskDtos() {
-        Long userId = 1L;
-        User user = new User();
+        long userId = 1L;
+        var user = new User();
 
-        Task task1 = new Task("title1", "description1", TaskPriority.MEDIUM, user);
+        var task1 = new Task("title1", "description1", TaskPriority.MEDIUM, user);
         task1.setId(10L);
-        Task task2 = new Task("title2", "description2", TaskPriority.LOW, user);
+        var task2 = new Task("title2", "description2", TaskPriority.LOW, user);
         task2.setId(11L);
 
-        TaskResponseDto expectedDto1 = new TaskResponseDto(10L, "title1", "description1",
+        var expectedDto1 = new TaskResponseDto(10L, "title1", "description1",
                 TaskStatus.TODO, TaskPriority.MEDIUM, OffsetDateTime.now(), OffsetDateTime.now(), userId);
-        TaskResponseDto expectedDto2 = new TaskResponseDto(11L, "title2", "description2",
+        var expectedDto2 = new TaskResponseDto(11L, "title2", "description2",
                 TaskStatus.TODO, TaskPriority.LOW, OffsetDateTime.now(), OffsetDateTime.now(), userId);
 
         when(userRepository.existsById(userId)).thenReturn(true);
@@ -117,7 +117,7 @@ class UserServiceTest {
 
     @Test
     public void getTasks_WhenUserDoesNotExist_ShouldThrowUserNotFoundException() {
-        Long userId = 1L;
+        long userId = 1L;
         when(userRepository.existsById(userId)).thenReturn(false);
 
         var exception = assertThrows(UserNotFoundException.class, () ->
@@ -132,7 +132,7 @@ class UserServiceTest {
     }
 
     @Test
-    public void createUser_WhenUserDoesNotExist_ShouldReturnUserDto() {
+    public void createUser_ShouldReturnUserDto() {
         var requestDto = new UserRequestDto("Ivan", "ivan@mail.com");
         var responseDto = new UserResponseDto(1L, "Ivan", "ivan@mail.com", null);
         var user = new User("Ivan", "ivan@mail.com");
@@ -184,13 +184,13 @@ class UserServiceTest {
 
     @Test
     public void updateUser_WhenUserExists_ShouldReturnUserDto() {
-        Long userId = 1L;
-        User user1 = new User("Ivan", "ivan@mail.com");
+        long userId = 1L;
+        var user1 = new User("Ivan", "ivan@mail.com");
         user1.setId(userId);
-        User user2 = new User("Vlad", "vlad@mail.com");
+        var user2 = new User("Vlad", "vlad@mail.com");
         user2.setId(userId);
-        UserRequestDto requestDto = new UserRequestDto("Vlad", "vlad@mail.com");
-        UserResponseDto promise = new UserResponseDto(userId, "Vlad", "vlad@mail.com", null);
+        var requestDto = new UserRequestDto("Vlad", "vlad@mail.com");
+        var promise = new UserResponseDto(userId, "Vlad", "vlad@mail.com", null);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user1));
         when(userMapper.updateEntityFromDto(requestDto, user1)).thenReturn(user2);
@@ -210,13 +210,13 @@ class UserServiceTest {
 
     @Test
     public void updateUser_WhenUserDoesNotExist_ShouldThrowUserNotFoundException() {
-        Long userId = 1L;
-        UserRequestDto requestDto = new UserRequestDto("Vlad", "vlad@mail.com");
+        long userId = 1L;
+        var emptyDto = new UserRequestDto(null, null);
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
         var exception = assertThrows(UserNotFoundException.class, () ->
-                userService.updateUser(userId, requestDto)
+                userService.updateUser(userId, emptyDto)
         );
 
         assertEquals("User not found with id: " + userId, exception.getMessage());
